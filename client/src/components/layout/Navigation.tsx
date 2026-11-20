@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { NavLink, Link, useLocation } from 'react-router-dom';
-import { Menu, X, ChevronDown } from 'lucide-react';
+import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, X, ChevronDown, LogOut, User } from 'lucide-react';
 import clsx from 'clsx';
+import { useAuth } from '../../context/AuthContext';
 
 const PRIMARY_NAV = [
   { path: '/', label: 'Overview', end: true },
@@ -181,6 +182,8 @@ interface NavigationProps {
 
 export const Navigation: React.FC<NavigationProps> = ({ className }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
   return (
     <header
@@ -248,6 +251,31 @@ export const Navigation: React.FC<NavigationProps> = ({ className }) => {
                 {item.label}
               </NavLink>
             ))}
+
+            {user && (
+              <div className="flex items-center gap-2.5 ml-2 pl-2 border-l border-ivory/15">
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-full bg-forest-light border border-ivory/20 flex items-center justify-center text-ivory text-xs font-semibold">
+                    {user.name.charAt(0)}
+                  </div>
+                  <span className="hidden xl:inline text-xs text-ivory/90 font-medium max-w-[110px] truncate" title={user.name}>
+                    {user.name}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    logout();
+                    navigate('/login');
+                  }}
+                  className="p-1.5 text-sage hover:text-terracotta hover:bg-forest-light/60 rounded-md transition-colors"
+                  title="Sign out"
+                  aria-label="Sign out"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </div>
+            )}
           </nav>
 
           {/* Mobile Toggle */}
@@ -329,6 +357,32 @@ export const Navigation: React.FC<NavigationProps> = ({ className }) => {
                 </NavLink>
               ))}
             </div>
+
+            {user && (
+              <div className="border-t border-ivory/10 pt-3 mt-3 flex items-center justify-between px-3">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-full bg-forest-light border border-ivory/20 flex items-center justify-center text-ivory text-xs font-semibold">
+                    {user.name.charAt(0)}
+                  </div>
+                  <div className="text-left">
+                    <p className="text-xs text-ivory font-medium leading-none">{user.name}</p>
+                    <p className="text-[10px] text-sage truncate max-w-[160px]">{user.email}</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    logout();
+                    navigate('/login');
+                  }}
+                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-sage hover:text-terracotta bg-forest-light/60 rounded-md transition-colors"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Logout</span>
+                </button>
+              </div>
+            )}
           </nav>
         </div>
       )}
